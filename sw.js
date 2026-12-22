@@ -1,6 +1,6 @@
 // Only cache this reader. Other projects share the same github.io origin.
 const prefix='fl-reader:'+self.registration.scope+':'
-const cacheName=prefix+'5d73c7c1f2447de4'
+const cacheName=prefix+'856423e0d48dfb5c'
 const base=new URL(self.registration.scope)
 const assets=['index.html','manifest.webmanifest','icons/fabled-192.png','icons/fabled-512.png','icons/fabled-maskable-512.png','icons/fabled-mono-512.png']
 const urls=assets.map(path=>new URL(path,base).href)

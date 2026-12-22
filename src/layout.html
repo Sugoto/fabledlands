@@ -3,6 +3,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icons/fabled-192.png">
 <meta name="mobile-web-app-capable" content="yes">
+<script data-early>/* Colour the page before the books load, so a light reader never flashes dark. */try{let f=JSON.parse(localStorage.getItem('flReader.v2')),e=document.documentElement.dataset;e.land=f.state?.b||3;e.theme=f.theme}catch{}</script>
 <style>
 @@style
 </style>

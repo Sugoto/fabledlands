@@ -10,7 +10,7 @@ Visit the site in Chrome, wait for **Ready offline**, then select **Install app*
 
 ## Playing
 
-Select a hero. The reader processes mandatory effects when you arrive. Tap the dice or a combat control to resolve encounters. Optional purchases, skill selections and loot are yours to choose. The journal and pack travel across volumes. On a phone, the bottom bar shows your Stamina and Shards and opens your hero, pack and map. Android Back closes a panel, then returns to the library. Use Undo for the last action, or Saves (under More on a phone) for snapshots and JSON import/export. Progress stays in the current browser. Export before changing devices or switching between a local copy and the site.
+Select a hero. The reader processes mandatory effects when you arrive. Tap the dice or a combat control to resolve encounters. Optional purchases, skill selections and loot are yours to choose. The journal and pack travel across volumes. On a phone, the bottom bar shows your Stamina and Shards and opens your hero, pack and map. Android Back closes a panel, then returns to the library. **More** also has the light and dark themes and the text size. Use Undo for the last action, or Saves (under More on a phone) for snapshots and JSON import/export. Progress stays in the current browser. Export before changing devices or switching between a local copy and the site.
 
 This is an independent adaptation. Unusual encounter scripts can differ from the Java client. The editable sheet and passage index remain available for corrections. Routes to volumes beyond VI are outside this collection.
 

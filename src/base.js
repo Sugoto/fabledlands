@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),D=$('dialog'),B=$('book'),R=['','I','II','III','IV','V','VI'],regions=['','Sokara','Golnir','The Violet Ocean','The Great Steppes','Uttaku','Akatsurai'],abilities=['charisma','combat','magic','sanctity','scouting','thievery'],chars={gold:'Shards',max:'Max health',stamina:'Stamina'},cap=s=>chars[s]||s[0].toUpperCase()+s.slice(1),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),clone=o=>JSON.parse(JSON.stringify(o)),lines={close:'M5 5 19 19 M19 5 5 19',next:'M9 4 17 12 9 20'};
 // Glyphs are solid game icons on a 512 grid. Lines are the two plain interface marks.
 const icon=(n,w=22)=>glyphs[n]?'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 512 512"><path d="'+glyphs[n]+'"/></svg>':'<svg class="ln" aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="'+lines[n]+'"/></svg>';
-let refreshApp=null,rolled=0,shown,lastHp,actions=[],state,undo=[],view='home',vol=1,pick=0,tab=0,slots=[],size=21,toastId,route={},lastY=0,storageOK=true;
+let refreshApp=null,rolled=0,shown,lastHp,actions=[],state,undo=[],view='home',vol=1,pick=0,tab=0,slots=[],size=21,theme='dark',toastId,route={},lastY=0,storageOK=true;
 const K='flReader.v2',pos=()=>state.b+':'+state.k,here=()=>books[state.b].parts[state.k],place=s=>regions[s.b]+' '+s.k;
 const btn=(s,fn,cl='chip',extra='')=>'<button type="button" class="'+cl+'" data-a="'+(actions.push(fn)-1)+'" '+extra+'>'+s+'</button>',tool=(s,n,fn)=>btn(icon(n,24)+'<span>'+s+'</span>',fn,'tool','aria-label="'+s+'" title="'+s+'"');
 document.addEventListener('click',e=>{let x=e.target.closest('[data-a]');if(x)actions[+x.dataset.a]?.()});
@@ -11,8 +11,8 @@ function closeBox(){if(D.open)D.close()}
 function modal(t,body,cl=''){D.className=cl;D.innerHTML='<div class="flex spread dh"><h2>'+t+'</h2>'+btn(icon('close'),closeBox,'close','aria-label="Close" autofocus')+'</div>'+body;if(!D.open)D.showModal();D.scrollTop=0}
 D.addEventListener('close',()=>{if(!D.open)D.innerHTML=''})
 D.onclick=e=>{let r=D.getBoundingClientRect();if(e.target===D&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeBox()};
-function save(){try{localStorage.setItem(K,JSON.stringify({state,slots,size,undo:undo.slice(-12)}));storageOK=true}catch{storageOK=false;toast('Storage unavailable. Export your save before leaving.')}}
-try{let f=JSON.parse(localStorage.getItem(K)||'{}');state=f.state;slots=f.slots||[];size=f.size||21;undo=f.undo||[]}catch{storageOK=false}
+function save(){try{localStorage.setItem(K,JSON.stringify({state,slots,size,theme,undo:undo.slice(-12)}));storageOK=true}catch{storageOK=false;toast('Storage unavailable. Export your save before leaving.')}}
+try{let f=JSON.parse(localStorage.getItem(K)||'{}');state=f.state;slots=f.slots||[];size=f.size||21;theme=f.theme==='light'?'light':'dark';undo=f.undo||[]}catch{storageOK=false}
 // Android Back: sheet, then library, then exit. Only the library sits beneath a page in history.
 const nav=typeof window.addEventListener==='function'&&window.history,placeKey=K+'.place'
 function keepPlace(){if(state&&view==='play')try{localStorage.setItem(placeKey,JSON.stringify([pos(),state.moves,Math.round(window.scrollY)]))}catch{}}
@@ -85,8 +85,8 @@ function surroundings(b,k,last){
 const plate=n=>'<img alt="" src="data:image/webp;base64,'+arts[n]+'">'
 function setting(){
  let game=view==='play',land=game?state.b:view==='heroes'?vol:state?.b||3,n=game?(arts[state.at]?state.at:covers[land]):view==='heroes'?covers[land]:arts[state?.at]?state.at:'storm'
- document.documentElement.dataset.land=land
- $('theme').content=['','#2a1110','#10261b','#171540','#0f2831','#2b0f33','#0e1e42'][land]
+ document.documentElement.dataset.land=land;document.documentElement.dataset.theme=theme
+ $('theme').content=(theme==='light'?['','#f8e6dc','#e8f0e1','#e8e7f9','#e0eef2','#f5e5f6','#e5ebf7']:['','#2a1110','#10261b','#171540','#0f2831','#2b0f33','#0e1e42'])[land]
  if(shown!==n){shown=n;$('scene').innerHTML=plate(n);$('scene').style.setProperty('--focus',(focus[n]??50)+'%')}
  let hp=game?state.stats.stamina:null
  if(hp!==null&&lastHp!=null&&hp<lastHp){$('wound').animate?.([{opacity:.85},{opacity:0}],{duration:800,easing:'ease-out'});if(typeof navigator==='object')navigator.vibrate?.(60)}
@@ -109,10 +109,10 @@ function draw(){
  $('foot').innerHTML='';
  if(!storageOK)$('foot').insertAdjacentHTML('beforeend','<span>Export to keep progress.</span>')
 }
-function textSize(done){return '<div class="flex spread sizer">'+btn('A −',()=>resize(-1,done),'chip','aria-label="Smaller text"')+'<span>Text size</span>'+btn('A +',()=>resize(1,done),'chip','aria-label="Larger text"')+'</div>'}
+function display(done){let paint=t=>btn(cap(t),()=>{theme=t;save();draw();done()},theme===t?'chip on':'chip','aria-label="'+cap(t)+' theme" aria-pressed="'+(theme===t)+'"');return '<div class="flex spread sizer">'+paint('light')+'<span>Theme</span>'+paint('dark')+'</div>'+'<div class="flex spread sizer">'+btn('A −',()=>resize(-1,done),'chip','aria-label="Smaller text"')+'<span>Text size</span>'+btn('A +',()=>resize(1,done),'chip','aria-label="Larger text"')+'</div>'}
 function more(){
  let row=(n,s,fn)=>btn(icon(n,26)+'<span>'+s+'</span>',fn,'row')
- modal('More',(refreshApp?btn('Update ready · Restart',refreshApp,'action'):'')+textSize(more)+row('sheet','Journal &amp; bookmarks',()=>{tab=2;sheet()})+row('die','Roll dice',()=>diceBox())+row('mark','Passage index',()=>indexBox(state.b))+row('save','Saves &amp; backup',saves)+row('book','Field guide',help)+row('compass','Library',()=>go('home')),'sidepanel')
+ modal('More',(refreshApp?btn('Update ready · Restart',refreshApp,'action'):'')+display(more)+row('sheet','Journal &amp; bookmarks',()=>{tab=2;sheet()})+row('die','Roll dice',()=>diceBox())+row('mark','Passage index',()=>indexBox(state.b))+row('save','Saves &amp; backup',saves)+row('book','Field guide',help)+row('compass','Library',()=>go('home')),'sidepanel')
 }
 function dock(){
  let a=state.stats,b=(n,top,s,fn,aria,extra='')=>btn('<span class="top">'+icon(n,24)+top+'</span><span>'+s+'</span>',fn,'',extra+' aria-label="'+aria+'"')
@@ -123,7 +123,7 @@ function atlas(i){
  modal('Atlas','<div class="flex wrap regions">'+['world',1,2,3,4,5,6].map(n=>btn(n==='world'?'World':regions[n],()=>atlas(n),i===n?'action':'chip')).join('')+'</div><div class="port mt"><img id="chart" data-a="'+(actions.push(()=>$('chart').classList.toggle('zoom'))-1)+'" alt="'+esc(key)+'" src="data:image/jpeg;base64,'+pics[key]+'"></div>'+btn('Toggle zoom',()=>$('chart').classList.toggle('zoom'),'chip mt'),'atlas')
 }
 function help(){
- modal('Field guide',textSize(help)+'<p>Choose any book and a hero. Your adventurer travels between volumes. Bright links follow the story. Use the index to jump to a passage.</p><p><b>Rules.</b> The reader applies mandatory effects and checks conditions as you travel. A tick marks a recorded instruction. Highlighted actions are decisions you can take. Check the ledger beneath the text for changes.</p><p><b>Dice.</b> Select a check to roll with the relevant modifiers. You must beat the difficulty, or roll at or below your Rank for a rank test. Only the applicable outcome is shown. The toolbar dice are for free rolls.</p><p><b>Fights.</b> Fight one round or resolve the encounter automatically. The amount an attack exceeds Defence is damage. Undo rolls back a roll, battle or move.</p><p><b>Record.</b> On a phone, tap the heart for your hero and the crystals for your Shards and pack. The pack applies equipment bonuses and lists ships. The journal tracks codewords and changes. Sheet editing is available for corrections and unusual narrative rules.</p><p>Progress saves in this browser. Export it before changing browsers or devices.</p>'+btn('Edition notes',about))
+ modal('Field guide',display(help)+'<p>Choose any book and a hero. Your adventurer travels between volumes. Bright links follow the story. Use the index to jump to a passage.</p><p><b>Rules.</b> The reader applies mandatory effects and checks conditions as you travel. A tick marks a recorded instruction. Highlighted actions are decisions you can take. Check the ledger beneath the text for changes.</p><p><b>Dice.</b> Select a check to roll with the relevant modifiers. You must beat the difficulty, or roll at or below your Rank for a rank test. Only the applicable outcome is shown. The toolbar dice are for free rolls.</p><p><b>Fights.</b> Fight one round or resolve the encounter automatically. The amount an attack exceeds Defence is damage. Undo rolls back a roll, battle or move.</p><p><b>Record.</b> On a phone, tap the heart for your hero and the crystals for your Shards and pack. The pack applies equipment bonuses and lists ships. The journal tracks codewords and changes. Sheet editing is available for corrections and unusual narrative rules.</p><p>Progress saves in this browser. Export it before changing browsers or devices.</p>'+btn('Edition notes',about))
 }
 function resize(d,done){size=Math.max(17,Math.min(28,size+d));save();draw();done()}
 function about(){modal('Edition notes','<p><i>Fabled Lands</i> by Dave Morris and Jamie Thomson. This independent reader uses the <a href="https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/" target="_blank" rel="noopener">JaFL archive</a>, revision 85. Original text and maps belong to their rights holders.</p><p>Includes the six available volumes. Book IV uses the archive title and skips 519. Later volumes are referenced only. Rules adapted from Jonathan Mann’s JaFL. This independent reader may differ on special encounters. There is no network service or AI at play time.</p><p>Engravings by Gustave Doré. Akatsurai uses prints by Katsushika Hokusai and Utagawa Hiroshige. All are public domain or CC0 scans from Wikimedia Commons, cropped and tinted.</p><p>Icons by Lorc and Delapouite from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, recoloured. Set in Grenze Gotisch by Omnibus-Type and Alegreya by Juan Pablo del Peral.</p>'+btn('Font licences',()=>modal('Font licences','<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(licenses)+'</p>')))}

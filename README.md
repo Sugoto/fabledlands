@@ -1,0 +1,15 @@
+# Fabled Lands
+
+[Play in your browser](https://sugoto.github.io/fabledlands/). To play offline, download `index.html` and open it in a browser with JavaScript enabled.
+
+The first six gamebooks by Dave Morris and Jamie Thomson, with a responsive reading layout and local adventure records. Adapted from the [JaFL archive](https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/) at revision 85, including its structured passages and maps. The browser engine follows Jonathan Mann’s Java rules. Text and artwork remain the property of their respective creators. Font licences are embedded in the edition notes.
+
+## Playing
+
+Select a hero. The reader processes mandatory effects when you arrive. Tap the dice or a combat control to resolve encounters. Optional purchases, skill selections and loot are yours to choose. The journal and pack travel across volumes. Use Undo for the last action, or Saves for snapshots and JSON import/export. Progress stays in the current browser. Export before changing devices or switching between a local copy and the site.
+
+This is an independent adaptation. Unusual encounter scripts can differ from the Java client. The editable sheet and passage index remain available for corrections. Routes to volumes beyond VI are outside this collection.
+
+## Development
+
+The self-contained page holds the edition data, illustrations and fonts. Keep it when editing the source. From the repository root, run `python3 build.py` to refresh the interface and interpreter from `src/` and `node test.cjs` to exercise the engine without a browser. No external libraries are required.

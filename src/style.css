@@ -50,13 +50,12 @@ header svg{filter:drop-shadow(0 1px 4px var(--ground))}
 .book{position:relative;z-index:1;max-width:1240px;margin:auto}
 footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding:14px 18px;color:var(--soft)}
 footer:empty{display:none}footer button{min-height:48px}
-#installBar{position:relative;z-index:1;max-width:1240px;margin:20px auto 0;padding:0 18px;align-items:center;justify-content:space-between;color:var(--soft)}#installBar:not([hidden]){display:flex}
+#installBar{position:relative;z-index:1;max-width:1240px;margin:20px auto 0;padding:0 18px 20px;align-items:center;justify-content:space-between;color:var(--soft)}#installBar:not([hidden]){display:flex}
 
 /* Library: the six lands, stacked like horizons */
 .cover{padding:21svh 18px 26px;text-align:center}
 .cover h1{font-size:clamp(66px,19vw,148px);font-weight:700;line-height:.82;text-wrap:balance;text-shadow:0 2px 24px var(--ground)}
-.cover p{margin:16px 0 24px;font-size:19px;font-style:italic;text-shadow:0 1px 8px var(--ground)}
-.cover .action{width:100%;max-width:430px;margin:auto;justify-content:space-between;text-align:left;min-height:66px}.cover .action b{display:block;font:600 25px/1 Gotisch}.cover .action span{font-weight:500;font-size:17px;line-height:1.25}
+.cover .action{width:100%;max-width:430px;margin:26px auto 0;justify-content:space-between;text-align:left;min-height:66px}.cover .action b{display:block;font:600 25px/1 Gotisch}.cover .action span{font-weight:500;font-size:17px;line-height:1.25}
 .lands{display:grid;gap:3px}
 .land{position:relative;display:flex;align-items:flex-end;width:100%;height:150px;color:var(--ink);background:var(--ground)}
 .land .art{position:absolute;inset:0}.land .art:after{background:linear-gradient(transparent,var(--ground) 96%),linear-gradient(90deg,var(--ground),transparent 70%);opacity:.9}

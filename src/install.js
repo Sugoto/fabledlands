@@ -29,7 +29,7 @@ if(typeof window.addEventListener==='function'&&/^https?:$/.test(location.protoc
     paint();return
    }catch{}
   }
-  modal('Install Fabled Lands','<p>Open this site in Chrome on Android. Tap <b>⋮</b>, then <b>Add to Home screen</b> and <b>Install</b>. Some versions show <b>Install app</b> directly.</p><p>Wait for “Ready offline” before disconnecting. Launch from the compass icon on your home screen.</p><p>Your saves stay on this device. Export a backup in Saves before clearing site data.</p>')
+  modal('Install Fabled Lands','<p>Open this site in Chrome on Android. Tap <b>⋮</b>, then <b>Add to Home screen</b> and <b>Install</b>. Some versions show <b>Install app</b> directly.</p><p>Wait for “Ready offline” before disconnecting. Launch from the Fabled Lands icon on your home screen.</p><p>Your saves stay on this device. Export a backup in Saves before clearing site data.</p>')
  }
  if('serviceWorker' in navigator&&window.isSecureContext){
   offline('Saving for offline play…')

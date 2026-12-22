@@ -93,7 +93,7 @@ function setting(){
  lastHp=hp
 }
 function home(){
- return '<section class="cover"><h1>Fabled Lands</h1><p>Six gamebooks by Dave Morris and Jamie Thomson</p>'+(state?btn('<span>Continue as<b>'+esc(state.name)+'</b>'+place(state)+'</span>'+icon('next'),()=>go('play'),'action'):'')+'</section><h2 class="begin-at">'+(state?'Or begin somewhere new':'Where will you begin?')+'</h2><div class="lands">'+books.slice(1).map((v,i)=>btn('<span class="art" style="--focus:'+(focus[covers[i+1]]??50)+'%">'+plate(covers[i+1])+'</span><span><b>'+esc(v.title)+'</b><em>Book '+R[i+1]+', '+regions[i+1]+'</em></span>',()=>{vol=i+1;pick=0;go('heroes')},'land','data-land="'+(i+1)+'"')).join('')+'</div><div class="flex spread under">'+btn('How to play',help,'link')+btn('Import save',importer,'link')+'</div>'
+ return '<section class="cover"><h1>Fabled Lands</h1>'+(state?btn('<span>Continue as<b>'+esc(state.name)+'</b>'+place(state)+'</span>'+icon('next'),()=>go('play'),'action'):'')+'</section><h2 class="begin-at">'+(state?'Or begin somewhere new':'Where will you begin?')+'</h2><div class="lands">'+books.slice(1).map((v,i)=>btn('<span class="art" style="--focus:'+(focus[covers[i+1]]??50)+'%">'+plate(covers[i+1])+'</span><span><b>'+esc(v.title)+'</b><em>Book '+R[i+1]+', '+regions[i+1]+'</em></span>',()=>{vol=i+1;pick=0;go('heroes')},'land','data-land="'+(i+1)+'"')).join('')+'</div><div class="flex spread under">'+btn('How to play',help,'link')+btn('Import save',importer,'link')+'</div>'
 }
 function heroPage(){
  let v=books[vol],h=v.heroes[pick];
@@ -106,7 +106,7 @@ function draw(){
  $('head').innerHTML=game?'':(view==='home'?'<span></span>':btn(icon('compass',30)+'<span>Fabled Lands</span>',()=>go('home'),'brand','aria-label="Fabled Lands library"'))+'<div class="tools">'+tool('Atlas','map',()=>atlas('world'))+tool('Guide','book',help)+tool('Saves','save',saves)+'</div>';
  B.className='book'+(game?' play':'');
  B.innerHTML=game?reading()+dock():view==='heroes'?heroPage():home();
- $('foot').innerHTML=game?'':'<span>4,369 passages across six books</span>'+btn('Edition notes',about,'');
+ $('foot').innerHTML='';
  if(!storageOK)$('foot').insertAdjacentHTML('beforeend','<span>Export to keep progress.</span>')
 }
 function textSize(done){return '<div class="flex spread sizer">'+btn('A −',()=>resize(-1,done),'chip','aria-label="Smaller text"')+'<span>Text size</span>'+btn('A +',()=>resize(1,done),'chip','aria-label="Larger text"')+'</div>'}

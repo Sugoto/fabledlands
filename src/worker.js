@@ -2,7 +2,7 @@
 const prefix='fl-reader:'+self.registration.scope+':'
 const cacheName=prefix+'@@release'
 const base=new URL(self.registration.scope)
-const assets=['index.html','manifest.webmanifest','icons/compass-192.png','icons/compass-512.png','icons/maskable-512.png']
+const assets=['index.html','manifest.webmanifest','icons/fabled-192.png','icons/fabled-512.png','icons/fabled-maskable-512.png','icons/fabled-mono-512.png']
 const urls=assets.map(path=>new URL(path,base).href)
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{

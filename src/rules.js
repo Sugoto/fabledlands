@@ -434,8 +434,9 @@ function interpret(apply){
     if(!books[b]?.parts[k]){z+='<i class="tag">'+(content||target)+' (outside this collection)</i>';continue}
     let follow=()=>travel(b,k,a),label=content||a.codeword||''
     if(t==='goto'){
-     z+=btn(label?(label+(a.book&&b!==s.b?' [Book '+b+']':'')):'Turn to '+target,follow,'link')
-     if(a.force!=='f'&&!a.sail&&!a.price){forced=true;stop=true;z+='.'}
+     let only=a.force!=='f'&&!a.sail&&!a.price
+     z+=btn(label?(label+(a.book&&b!==s.b?' [Book '+b+']':'')):'Turn to '+target,follow,only?'link onward':'link')
+     if(only){forced=true;stop=true;z+='<span class="stop">.</span>'}
     }else{
      let lead=a.range||(['success','failure'].includes(t)?cap(t):'')
      let inner=walk(kk,idx).trim()||esc(a.codeword||'')

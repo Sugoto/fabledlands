@@ -20,4 +20,48 @@ body:has(.play) #installBar,body:has(.heroGrid) #installBar{display:none}
 #installApp{font:600 12px system-ui,sans-serif;color:#112a29;background:#e0b773;padding:10px 18px;min-height:42px;border-radius:6px}
 #offlineStatus{padding-left:5px}
 #installApp:hover{background:#f1d7a2}
-@media(display-mode:standalone){#installApp{display:none}body{padding-top:env(safe-area-inset-top);padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+
+/* Phones: the page is the passage, with one thumb-height bar and bottom sheets. */
+.dot{display:none}
+@media(max-width:780px){
+html{overscroll-behavior-y:contain}
+html:has(dialog[open]){overflow:hidden}
+.sm,small,.chip,.action,.tabs,.cap,.entry small,.wallet small,.heroGrid button{font-size:12px}
+.chip,.action,.heroGrid button,.stat,.market button,.tabs button,.index button,.entry button,.contents .link,footer button,#installApp{min-height:48px}
+.chip,.close,.market button{min-width:48px}.chip{justify-content:center}.close{height:48px;width:48px}.tool{width:48px;min-height:48px}.brand{min-height:48px}
+.market button{text-align:center}
+
+body:has(.play){padding:env(safe-area-inset-top) 0 0;background:var(--paper)}
+body:has(.play) header,body:has(.play) footer button{display:none}
+body:has(.play) footer{margin:0;padding:0 18px calc(76px + env(safe-area-inset-bottom));color:var(--rust);background:var(--paper)}
+body:has(.play) footer:empty{display:none}
+.book.play{border:0;outline:0;border-radius:0;box-shadow:none;background:var(--paper)}
+.play .leaf+.leaf{min-height:100svh;border-radius:0;background-image:none;padding:8px 18px calc(88px + env(safe-area-inset-bottom))}
+.play .chapter{margin:0 0 16px}.book.play .chapter .sm{min-height:48px;padding-right:48px;width:100%}.play .chapter h2{margin:0}
+.play .bookmark,.play .bookmark.active{top:8px;right:6px;width:48px;height:48px;padding:0;background:none;clip-path:none;color:var(--rust);z-index:1}
+.bookmark.active svg{fill:currentColor}
+.story .choice{min-height:56px}.story button.link,.heroGrid+.desktop+.link{min-height:48px}
+.story .link.onward{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:8px;padding:10px 14px;background:#1451480f;border:1px solid #14514866;border-radius:6px;text-decoration:none}
+.story .link.onward:after{content:'›';font-size:1.3em;line-height:1}.stop{display:none}
+
+.dock{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#112a29;color:#f6e9cf;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px #0003}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;min-width:0;font:500 12px/1.2 system-ui,sans-serif}
+.dock .top{display:flex;align-items:center;gap:4px;height:22px;position:relative}.dock b{font-size:14px;font-variant-numeric:tabular-nums}.dock svg{color:#e5bf84}
+.dock [data-low] .top,.dock [data-low] svg{color:#ff9f85}.dock button:active{background:#ffffff14}
+.update .dot{display:block;position:absolute;top:0;right:-5px;width:8px;height:8px;border-radius:50%;background:#ffb14d}
+/* Above the text, clear of the buttons being tapped. */
+#toast{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+
+dialog,dialog.sidepanel,dialog.atlas{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:min(88svh,calc(100% - 32px));border-width:1px 0 0;outline:0;border-radius:16px 16px 0 0;padding:8px 18px max(20px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.dh{top:-8px;padding-bottom:4px;margin-bottom:12px}
+.side .tabs{border-top:0}.side .tabs button{flex:1}
+.row{display:flex;align-items:center;gap:16px;width:100%;min-height:54px;border-top:1px solid var(--line)}.row svg{color:var(--rust)}
+.sizer{margin-bottom:12px}dialog>.action{width:100%;margin-bottom:12px}
+.atlas .regions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}.regions button{flex:none}
+.port{margin-inline:-10px;overscroll-behavior:contain}
+
+.saved .engraving{max-height:110px}.saved .front{padding-top:16px}
+.begin{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:2;min-height:54px;box-shadow:0 0 0 6px var(--paper)}
+}
+@media(prefers-reduced-motion:no-preference){@media(max-width:780px){dialog[open]{animation:sheet .2s ease-out}@keyframes sheet{from{transform:translateY(40px);opacity:0}}}}

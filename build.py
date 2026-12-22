@@ -10,7 +10,7 @@ import re
 font = base64.b64encode(Path('src/fonts/Oldenburg-Regular.ttf').read_bytes()).decode()
 layout = layout.replace('@@Oldenburg', font)
 assets = assets.rsplit(',licenses=',1)[0] + ',licenses=' + json.dumps(Path('src/fonts/OFL.txt').read_text())
-code=Path('src/base.js').read_text()+'\n'+Path('src/rules.js').read_text()+'\ndraw()\n;'+Path('src/install.js').read_text()
+code=Path('src/base.js').read_text()+'\n'+Path('src/rules.js').read_text()+'\nboot()\n;'+Path('src/install.js').read_text()
 layout=re.sub('const books=@@books,.*@@licenses;',lambda _: 'const books='+assets+';',layout)
 index.write_text(layout.replace('@@code',code).replace('</style>',Path('src/room.css').read_text()+'</style>'))
 

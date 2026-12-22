@@ -3,18 +3,22 @@ if(typeof window.addEventListener==='function'&&/^https?:$/.test(location.protoc
  const standalone=matchMedia('(display-mode: standalone)')
  let promptEvent=null,installed=standalone.matches||!!navigator.standalone
  function paint(){
-  bar.hidden=false
-  install.hidden=installed
-  install.textContent='Install app'
+  bar.hidden=installed&&!refreshApp&&status.textContent==='Ready offline'
+  install.hidden=installed&&!refreshApp
+  install.textContent=refreshApp?'Restart':'Install app'
  }
  const offline=msg=>{status.textContent=msg;paint()}
+ // Ask the browser not to evict saves when space is low.
+ const protect=()=>navigator.storage?.persist?.().catch(()=>{})
+ if(installed)protect()
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault()
   promptEvent=event
   paint()
  })
- window.addEventListener('appinstalled',()=>{promptEvent=null;installed=true;paint();closeBox()})
+ window.addEventListener('appinstalled',()=>{promptEvent=null;installed=true;protect();paint();closeBox()})
  install.onclick=async()=>{
+  if(refreshApp)return refreshApp()
   if(promptEvent){
    const event=promptEvent
    promptEvent=null
@@ -30,14 +34,23 @@ if(typeof window.addEventListener==='function'&&/^https?:$/.test(location.protoc
  if('serviceWorker' in navigator&&window.isSecureContext){
   offline('Saving for offline play…')
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(async reg=>{
+   function ready(){
+    refreshApp=()=>{
+     if(!reg.waiting)return location.reload()
+     navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})
+     reg.waiting.postMessage('activate')
+    }
+    document.documentElement.classList.add('update')
+    offline('Update ready')
+   }
    function observe(worker){worker?.addEventListener('statechange',()=>{
     if(worker.state==='redundant'&&!reg.active)offline('Offline setup failed · reload to retry')
-    if(worker.state==='installed'&&reg.active)offline('Update ready · reopen after closing all tabs')
+    if(worker.state==='installed'&&reg.active)ready()
    })}
    observe(reg.installing)
    reg.addEventListener('updatefound',()=>observe(reg.installing))
    await navigator.serviceWorker.ready
-   offline(reg.waiting?'Update ready · reopen after closing all tabs':'Ready offline')
+   if(reg.waiting)ready();else offline('Ready offline')
   }).catch(()=>offline('Online only · reload to retry'))
  }
 }

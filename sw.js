@@ -1,6 +1,6 @@
 // Only cache this reader. Other projects share the same github.io origin.
 const prefix='fl-reader:'+self.registration.scope+':'
-const cacheName=prefix+'e081dca9555dfdfa'
+const cacheName=prefix+'0e417f251867ec5e'
 const base=new URL(self.registration.scope)
 const assets=['index.html','manifest.webmanifest','icons/compass-192.png','icons/compass-512.png','icons/maskable-512.png']
 const urls=assets.map(path=>new URL(path,base).href)
@@ -10,6 +10,8 @@ self.addEventListener('install',event=>{
   await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))
  })())
 })
+// The page asks before replacing a running reader.
+self.addEventListener('message',event=>{if(event.data==='activate')self.skipWaiting()})
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)

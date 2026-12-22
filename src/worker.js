@@ -10,6 +10,8 @@ self.addEventListener('install',event=>{
   await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))
  })())
 })
+// The page asks before replacing a running reader.
+self.addEventListener('message',event=>{if(event.data==='activate')self.skipWaiting()})
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)

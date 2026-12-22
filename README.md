@@ -2,7 +2,7 @@
 
 [Play in your browser](https://sugoto.github.io/fabledlands/). To play offline, download `index.html` and open it in a browser with JavaScript enabled.
 
-The first six gamebooks by Dave Morris and Jamie Thomson, with a responsive reading layout and local adventure records. Adapted from the [JaFL archive](https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/) at revision 85, including its structured passages and maps. The browser engine follows Jonathan Mann’s Java rules. Text and artwork remain the property of their respective creators. Font licences are embedded in the edition notes.
+The first six gamebooks by Dave Morris and Jamie Thomson, illustrated with period engravings that follow the story, and with local adventure records. Adapted from the [JaFL archive](https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/) at revision 85, including its structured passages and maps. The browser engine follows Jonathan Mann’s Java rules. Text and artwork remain the property of their respective creators. Scenery uses public-domain engravings by Gustave Doré and prints by Hokusai and Hiroshige. Icons are by Lorc and Delapouite ([game-icons.net](https://game-icons.net), CC BY 3.0). Credits and font licences are in the edition notes.
 
 ## Install on Android
 
@@ -16,4 +16,4 @@ This is an independent adaptation. Unusual encounter scripts can differ from the
 
 ## Development
 
-The self-contained page holds the edition data, illustrations and fonts. Keep it when editing the source. From the repository root, run `python3 build.py` to refresh the interface and interpreter from `src/` and `node test.cjs` to exercise the engine without a browser. No external libraries are required.
+The self-contained page holds the only copy of the books and maps, so keep it when editing the source. Styles, scenery, icons and fonts live in `src/`. From the repository root, run `python3 build.py` to refresh the interface and interpreter from `src/` and `node test.cjs` to exercise the engine without a browser. No external libraries are required.

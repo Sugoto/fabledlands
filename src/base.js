@@ -1,16 +1,10 @@
 'use strict';
-const $=id=>document.getElementById(id),D=$('dialog'),B=$('book'),M=matchMedia('(max-width:780px)'),R=['','I','II','III','IV','V','VI'],regions=['','Sokara','Golnir','The Violet Ocean','The Great Steppes','Uttaku','Akatsurai'],abilities=['charisma','combat','magic','sanctity','scouting','thievery'],chars={gold:'Shards',max:'Max health',stamina:'Stamina'},cap=s=>chars[s]||s[0].toUpperCase()+s.slice(1),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),clone=o=>JSON.parse(JSON.stringify(o)),icons={
-star:'M12 0 14 10 24 12 14 14 12 24 10 14 0 12 10 10Z M5 5 9 7 M15 7 19 5 M5 19 9 17 M15 17 19 19 M4 9A9 9 0 0 1 9 4 M15 4A9 9 0 0 1 20 9 M20 15A9 9 0 0 1 15 20 M9 20A9 9 0 0 1 4 15',
-map:'M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22Z M9 2V19 M15 5V22',
-book:'M12 6Q7 2 2 4V19Q8 17 12 21 16 17 22 19V4Q17 2 12 6V21',
-save:'M4 4H16L21 9V21H3V4Z M8 4V10H16V5 M7 21V14H17V21',
-die:'M4 3H20Q22 3 22 5V19Q22 21 20 21H4Q2 21 2 19V5Q2 3 4 3Z M7 7h.6 M16 7h.6 M12 12h.6 M7 17h.6 M16 17h.6',
-next:'M3 12H21 M14 5 21 12 14 19',back:'M4 11A9 9 0 1 1 6 18 M4 4V11H11',close:'M5 5 19 19 M19 5 5 19',mark:'M6 3H18V21L12 16 6 21Z',sheet:'M6 3H18V21H6Z M9 8H15 M9 12H15 M9 16H12',menu:'M3 6H21 M3 12H21 M3 18H21',
-plus:'M4 12H20 M12 4V20',heart:'M12 21C4 15 2 11 2 8A5 5 0 0 1 12 6 5 5 0 0 1 22 8C22 11 20 15 12 21Z',gem:'M12 2 20 12 12 22 4 12Z M4 12H20'};
-const icon=(n,w=19)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>';
-let refreshApp=null,actions=[],state,undo=[],view='home',vol=1,pick=0,tab=0,slots=[],size=21,toastId,route={},lastY=0,storageOK=true;
-const K='flReader.v2',pos=()=>state.b+':'+state.k,here=()=>books[state.b].parts[state.k],place=s=>regions[s.b]+' · '+s.k;
-const btn=(s,fn,cl='chip',extra='')=>'<button type="button" class="'+cl+'" data-a="'+(actions.push(fn)-1)+'" '+extra+'>'+s+'</button>',tool=(s,n,fn)=>btn(icon(n,20)+'<span>'+s+'</span>',fn,'tool','aria-label="'+s+'" title="'+s+'"'),fleur='<div class="fleur">◆</div>';
+const $=id=>document.getElementById(id),D=$('dialog'),B=$('book'),R=['','I','II','III','IV','V','VI'],regions=['','Sokara','Golnir','The Violet Ocean','The Great Steppes','Uttaku','Akatsurai'],abilities=['charisma','combat','magic','sanctity','scouting','thievery'],chars={gold:'Shards',max:'Max health',stamina:'Stamina'},cap=s=>chars[s]||s[0].toUpperCase()+s.slice(1),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),clone=o=>JSON.parse(JSON.stringify(o)),lines={close:'M5 5 19 19 M19 5 5 19',next:'M9 4 17 12 9 20'};
+// Glyphs are solid game icons on a 512 grid. Lines are the two plain interface marks.
+const icon=(n,w=22)=>glyphs[n]?'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 512 512"><path d="'+glyphs[n]+'"/></svg>':'<svg class="ln" aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="'+lines[n]+'"/></svg>';
+let refreshApp=null,rolled=0,shown,lastHp,actions=[],state,undo=[],view='home',vol=1,pick=0,tab=0,slots=[],size=21,toastId,route={},lastY=0,storageOK=true;
+const K='flReader.v2',pos=()=>state.b+':'+state.k,here=()=>books[state.b].parts[state.k],place=s=>regions[s.b]+' '+s.k;
+const btn=(s,fn,cl='chip',extra='')=>'<button type="button" class="'+cl+'" data-a="'+(actions.push(fn)-1)+'" '+extra+'>'+s+'</button>',tool=(s,n,fn)=>btn(icon(n,24)+'<span>'+s+'</span>',fn,'tool','aria-label="'+s+'" title="'+s+'"');
 document.addEventListener('click',e=>{let x=e.target.closest('[data-a]');if(x)actions[+x.dataset.a]?.()});
 function toast(t){clearTimeout(toastId);$('toast').textContent=t;toastId=setTimeout(()=>$('toast').textContent='',2800)}
 function closeBox(){if(D.open)D.close()}
@@ -55,7 +49,7 @@ function boot(){
 function backup(){if(state){undo.push(clone(state));if(undo.length>40)undo.shift()}}
 function revert(){if(!undo.length)return toast('No earlier action.');let from=pos(),y=window.scrollY;state=undo.pop();save();go('play');if(pos()===from)window.scrollTo(0,y);toast('Last action undone')}
 function record(t){state.log.unshift(t);state.log.length=Math.min(60,state.log.length)}
-function commit(t,hold=false){settle();let scroll=window.scrollY;record(t);save();closeBox();draw();if(hold&&M.matches)sheet();window.scrollTo(0,scroll);if(!D.open)toast(t)}
+function commit(t,hold=false){settle();let scroll=window.scrollY;record(t);save();closeBox();draw();if(hold)sheet();window.scrollTo(0,scroll);if(!D.open)toast(t)}
 function visit(b,k){if(!/^\d+a?$/.test(k))return;return travel(+b,k)}
 function start(){
  if(state&&!confirm('Start a new journey? Your current adventurer will be kept in Saves.'))return;
@@ -64,42 +58,75 @@ function start(){
  state={b:vol,k:'1',name:n,gender:h.gender,role:h.role,stats:clone(h.stats),items:clone(h.items),words:[],notes:'',marks:[],log:[],moves:0,visits:{[vol+':1']:1},scene:{},cargo:[]};
  undo=[];tab=0;record('Departed from '+regions[vol]);settle();save();go('play')
 }
-function front(){return '<section class="leaf front"><div class="sm">The collected adventures</div><h1>Fabled Lands</h1><div class="authors">Dave Morris &amp; Jamie Thomson</div><img class="engraving" alt="A sailing ship beneath a cliffside citadel" src="'+plate+'"></section>'}
+// Where the reader stands. Arrival picks a plate from the passage's own words; quiet passages keep the last one.
+const covers=['storm','castle','city','storm','camp','palace','jwave'],focus={storm:36,city:78,harbour:42,castle:24,palace:42,camp:50,temple:52,mountain:26,duel:36,road:12,forest:22,glade:70,grave:30,sea:30,serpent:42,court:36,hall:70,cave:34,ruins:36,beast:36,night:30,battle:30,domes:18,stars:40,ravine:64}
+const signs=Object.entries({
+ storm:/\b(storms?|gale|tempest|hurricane|shipwreck\w*|lightning)\b/gi,serpent:/\b(sea serpent|sea monster|kraken|merfolk|sea dragon)\b/gi,
+ harbour:/\b(harbours?|docks?|quays?|port|wharf|jetty)\b/gi,sea:/\b(ships?|seas?|sail\w*|ocean|waves?|deck|crew|islands?|coast|beach|shore)\b/gi,
+ grave:/\b(tombs?|crypts?|grave\w*|ghosts?|undead|corpses?|skeletons?|barrow)\b/gi,cave:/\b(caves?|caverns?|tunnels?|sewers?|underground|dungeons?)\b/gi,
+ temple:/\b(temples?|priest\w*|shrines?|altar|monks?|worship\w*)\b/gi,court:/\b(king|queen|throne|palace|court|courtiers?|prince\w*|emperor|baron)\b/gi,
+ hall:/\b(tavern|inn|ale|feast\w*|drink\w*|innkeeper)\b/gi,city:/\b(city|town|streets?|crowds?|market\w*|merchants?|guild\w*|square|village)\b/gi,
+ castle:/\b(castles?|fort\w*|citadel|battlements|gatehouse)\b/gi,ruins:/\b(ruin\w*|towers?|crumbling|ancient)\b/gi,
+ forest:/\b(forests?|trees?|woods?|woodland)\b/gi,glade:/\b(druids?|glades?|groves?|clearing|fa(?:e|i)r(?:y|ies))\b/gi,
+ ravine:/\b(gorges?|ravines?|canyons?|chasm|valleys?)\b/gi,mountain:/\b(mountains?|peaks?|cliffs?|crags?|snow\w*|foothills)\b/gi,
+ camp:/\b(camp\w*|tents?|nomads?|steppes?|horde|tribes?\w*)\b/gi,battle:/\b(army|armies|battle\w*|soldiers?|regiment)\b/gi,
+ stars:/\b(night|stars?|moon\w*|dreams?|midnight)\b/gi,road:/\b(roads?|paths?|track|countryside|farm\w*|hills?)\b/gi
+}),east={storm:'jwave',serpent:'jwave',harbour:'jwave',sea:'jwave',temple:'jshrine',court:'jshrine',grave:'jshrine',ruins:'jshrine',city:'jtown',hall:'jtown',castle:'jtown',mountain:'jtown',ravine:'jtown',stars:'jtown',battle:'duel',duel:'duel',beast:'beast',cave:'cave'},south={court:'palace',hall:'palace',city:'palace',castle:'domes',battle:'domes'}
+function surroundings(b,k,last){
+ let part=books[b].parts[k],text='',foe='';
+ (function read(n){if(typeof n==='string')text+=' '+n;else if(n[0]!=='choice'){if(n[0]==='fight')foe||=n[1].name;n.slice(2).forEach(read)}})(part)
+ let best=0,at=''
+ if(k===books[b].death)at='grave'
+ else if(foe)at=/serpent|kraken|shark|eel/i.test(foe)?'serpent':/ghost|ghoul|skelet|zombie|spectre|wraith|undead|vampire/i.test(foe)?'grave':/dragon|beast|wolf|wolves|bear|spider|snake|monster|demon|troll|hydra|manticore|worm|scorpion|boar|lion|tiger|wyvern|basilisk/i.test(foe)?'beast':'duel'
+ else for(let [n,r] of signs){let c=(text.match(r)||[]).length;if(c>best){best=c;at=n}}
+ if(!at)return last||covers[b]
+ return b===6?east[at]||'jpines':b===5?south[at]||at:at
+}
+const plate=n=>'<img alt="" src="data:image/webp;base64,'+arts[n]+'">'
+function setting(){
+ let game=view==='play',land=game?state.b:view==='heroes'?vol:state?.b||3,n=game?(arts[state.at]?state.at:covers[land]):view==='heroes'?covers[land]:arts[state?.at]?state.at:'storm'
+ document.documentElement.dataset.land=land
+ $('theme').content=['','#2a1110','#10261b','#171540','#0f2831','#2b0f33','#0e1e42'][land]
+ if(shown!==n){shown=n;$('scene').innerHTML=plate(n);$('scene').style.setProperty('--focus',(focus[n]??50)+'%')}
+ let hp=game?state.stats.stamina:null
+ if(hp!==null&&lastHp!=null&&hp<lastHp){$('wound').animate?.([{opacity:.85},{opacity:0}],{duration:800,easing:'ease-out'});if(typeof navigator==='object')navigator.vibrate?.(60)}
+ lastHp=hp
+}
 function home(){
- return front()+'<section class="leaf contents">'+(state?btn('<div>Resume '+esc(state.name)+'<br><span style="font:italic 17px Oldenburg;text-transform:none;letter-spacing:0">'+place(state)+'</span></div>'+icon('next'),()=>go('play'),'action spread'):'<div class="sm">Volumes I – VI</div>')+'<h2>'+(state?'New journey':'Choose a volume')+'</h2><div class="list">'+books.slice(1).map((v,i)=>btn('<div class="number">'+R[i+1]+'</div><div class="name">'+esc(v.title)+'<em>'+regions[i+1]+'</em></div>'+icon('next'),()=>{vol=i+1;pick=0;go('heroes')},'vol')).join('')+'</div><div class="flex spread">'+btn('How to play',help,'link')+btn('Import save',importer,'link')+'</div></section>'
+ return '<section class="cover"><h1>Fabled Lands</h1><p>Six gamebooks by Dave Morris and Jamie Thomson</p>'+(state?btn('<span>Continue as<b>'+esc(state.name)+'</b>'+place(state)+'</span>'+icon('next'),()=>go('play'),'action'):'')+'</section><h2 class="begin-at">'+(state?'Or begin somewhere new':'Where will you begin?')+'</h2><div class="lands">'+books.slice(1).map((v,i)=>btn('<span class="art" style="--focus:'+(focus[covers[i+1]]??50)+'%">'+plate(covers[i+1])+'</span><span><b>'+esc(v.title)+'</b><em>Book '+R[i+1]+', '+regions[i+1]+'</em></span>',()=>{vol=i+1;pick=0;go('heroes')},'land','data-land="'+(i+1)+'"')).join('')+'</div><div class="flex spread under">'+btn('How to play',help,'link')+btn('Import save',importer,'link')+'</div>'
 }
 function heroPage(){
  let v=books[vol],h=v.heroes[pick];
- return '<section class="leaf contents"><div class="sm">Book '+R[vol]+' · '+regions[vol]+'</div><h2>'+esc(v.title)+'</h2><img class="panelArt" alt="" src="'+plate+'"><p>Choose a profession</p><div class="fields heroGrid">'+v.heroes.map((a,i)=>btn(a.role,()=>{pick=i;draw()},i==pick?'action':'chip')).join('')+'</div><div class="desktop list">'+v.heroes.map((a,i)=>btn(a.name,()=>{pick=i;draw()},'entry '+(i===pick?'danger':''),'style="width:100%"')).join('')+'</div>'+btn('‹ All volumes',()=>go('home'),'link')+'</section><section class="leaf contents"><div class="sm">'+h.role+' · Rank '+h.stats.rank+'</div><h2>'+esc(h.name)+'</h2><p>'+esc(h.bio)+'</p>'+statGrid(h,false)+'<p>'+h.stats.stamina+' Stamina &nbsp;·&nbsp; '+h.stats.gold+' Shards</p><p><i>'+h.items.map(a=>esc(a.name)).join(', ')+'</i></p><label class="mt">Adventurer’s name<input id="heroName" maxlength="45" value="'+esc(h.name)+'"></label>'+btn('Begin adventure '+icon('next'),start,'action begin')+'</section>'
+ return '<section class="creation"><h1>'+esc(v.title)+'</h1><p>Book '+R[vol]+', '+regions[vol]+'. Who are you?</p><div class="heroGrid">'+v.heroes.map((a,i)=>btn(icon(a.role.toLowerCase(),38)+a.role,()=>{pick=i;draw()},i==pick?'on':'',i==pick?'aria-pressed="true"':'')).join('')+'</div><h2>'+esc(h.name)+'</h2><p class="bio">'+esc(h.bio)+'</p>'+statGrid(h,false)+'<div class="purse"><span><b>'+h.stats.stamina+'</b> Stamina</span><span><b>'+h.stats.gold+'</b> Shards</span><span>'+h.items.map(a=>esc(a.name)).join(', ')+'</span></div><label>Your name<input id="heroName" maxlength="45" value="'+esc(h.name)+'"></label>'+'<div class="launch">'+btn('Begin adventure',start,'action begin')+'</div>'+btn('Choose another land',()=>go('home'),'link')+'</section>'
 }
 function draw(){
  if(state&&!state.rules)settle()
  actions=[];route={};let game=view==='play',v=state?.b||vol;
- document.documentElement.style.setProperty('--size',size+'px');
- $('head').innerHTML=btn(icon('star',32)+'<span>Fabled Lands</span>',()=>go('home'),'brand','aria-label="Fabled Lands library"')+'<div class="tools">'+(game?tool('Undo','back',revert)+tool('Dice','die',()=>diceBox()):'')+tool('Atlas','map',()=>atlas(game?v:'world'))+tool('Guide','book',help)+tool('Saves','save',saves)+'</div>';
- B.className='book'+(game?' play':view==='home'&&state?' saved':'');
+ document.documentElement.style.setProperty('--size',size+'px');setting();
+ $('head').innerHTML=game?'':(view==='home'?'<span></span>':btn(icon('compass',30)+'<span>Fabled Lands</span>',()=>go('home'),'brand','aria-label="Fabled Lands library"'))+'<div class="tools">'+tool('Atlas','map',()=>atlas('world'))+tool('Guide','book',help)+tool('Saves','save',saves)+'</div>';
+ B.className='book'+(game?' play':'');
  B.innerHTML=game?reading()+dock():view==='heroes'?heroPage():home();
- $('foot').innerHTML=game?btn('‹ Library',()=>go('home'),'')+btn('Passage index',()=>indexBox(state.b),'')+btn('Reading settings',help,''):'<span>Six books &nbsp; · &nbsp; 4,369 passages</span>'+btn('Edition notes',about,'');
+ $('foot').innerHTML=game?'':'<span>4,369 passages across six books</span>'+btn('Edition notes',about,'');
  if(!storageOK)$('foot').insertAdjacentHTML('beforeend','<span>Export to keep progress.</span>')
 }
 function textSize(done){return '<div class="flex spread sizer">'+btn('A −',()=>resize(-1,done),'chip','aria-label="Smaller text"')+'<span>Text size</span>'+btn('A +',()=>resize(1,done),'chip','aria-label="Larger text"')+'</div>'}
 function more(){
- let row=(n,s,fn)=>btn(icon(n,22)+'<span>'+s+'</span>',fn,'row')
- modal('More',(refreshApp?btn('Update ready · Restart',refreshApp,'action'):'')+textSize(more)+row('sheet','Journal &amp; bookmarks',()=>{tab=2;sheet()})+row('die','Roll dice',()=>diceBox())+row('mark','Passage index',()=>indexBox(state.b))+row('save','Saves &amp; backup',saves)+row('book','Field guide',help)+row('star','Library',()=>go('home')),'sidepanel')
+ let row=(n,s,fn)=>btn(icon(n,26)+'<span>'+s+'</span>',fn,'row')
+ modal('More',(refreshApp?btn('Update ready · Restart',refreshApp,'action'):'')+textSize(more)+row('sheet','Journal &amp; bookmarks',()=>{tab=2;sheet()})+row('die','Roll dice',()=>diceBox())+row('mark','Passage index',()=>indexBox(state.b))+row('save','Saves &amp; backup',saves)+row('book','Field guide',help)+row('compass','Library',()=>go('home')),'sidepanel')
 }
 function dock(){
- let a=state.stats,b=(n,top,s,fn,aria,extra='')=>btn('<span class="top">'+icon(n,20)+top+'</span><span>'+s+'</span>',fn,'',extra+' aria-label="'+aria+'"')
- return '<nav class="mobile dock" aria-label="Adventure">'+b('heart','<b>'+a.stamina+'/'+a.max+'</b>','Hero',()=>{tab=0;sheet()},'Hero, '+a.stamina+' of '+a.max+' Stamina',a.stamina<=a.max/3?'data-low':'')+b('gem','<b>'+a.gold+'</b>','Pack',()=>{tab=1;sheet()},'Pack, '+a.gold+' Shards')+b('map','','Map',()=>atlas(state.b),'Map')+b('back','','Undo',revert,'Undo last action',undo.length?'':'disabled')+b('menu','<i class="dot"></i>','More',more,'More')+'</nav>'
+ let a=state.stats,b=(n,top,s,fn,aria,extra='')=>btn('<span class="top">'+icon(n,24)+top+'</span><span>'+s+'</span>',fn,'',extra+' aria-label="'+aria+'"')
+ return '<nav class="dock" aria-label="Adventure">'+b('heart','<b>'+a.stamina+'/'+a.max+'</b>','Hero',()=>{tab=0;sheet()},'Hero, '+a.stamina+' of '+a.max+' Stamina',a.stamina<=a.max/3?'data-low':'')+b('shards','<b>'+a.gold+'</b>','Pack',()=>{tab=1;sheet()},'Pack, '+a.gold+' Shards')+b('map','','Map',()=>atlas(state.b),'Map')+b('undo','','Undo',revert,'Undo last action',undo.length?'':'disabled')+b('menu','<i class="dot"></i>','More',more,'More')+'</nav>'
 }
 function atlas(i){
  let key=i==='world'?i:books[i]?.map||i;
  modal('Atlas','<div class="flex wrap regions">'+['world',1,2,3,4,5,6].map(n=>btn(n==='world'?'World':regions[n],()=>atlas(n),i===n?'action':'chip')).join('')+'</div><div class="port mt"><img id="chart" data-a="'+(actions.push(()=>$('chart').classList.toggle('zoom'))-1)+'" alt="'+esc(key)+'" src="data:image/jpeg;base64,'+pics[key]+'"></div>'+btn('Toggle zoom',()=>$('chart').classList.toggle('zoom'),'chip mt'),'atlas')
 }
 function help(){
- modal('Field guide',textSize(help)+'<p>Choose any book and a hero. Your adventurer travels between volumes. Teal links follow the story. Use the index to jump to a passage.</p><p><b>Rules.</b> The reader applies mandatory effects and checks conditions as you travel. A tick marks a recorded instruction. Rust-coloured actions are decisions you can take. Check the ledger beneath the text for changes.</p><p><b>Dice.</b> Select a check to roll with the relevant modifiers. You must beat the difficulty, or roll at or below your Rank for a rank test. Only the applicable outcome is shown. The toolbar dice are for free rolls.</p><p><b>Fights.</b> Fight one round or resolve the encounter automatically. The amount an attack exceeds Defence is damage. Undo rolls back a roll, battle or move.</p><p><b>Record.</b> On a phone, tap the heart for your hero and the gem for your Shards and pack. The pack applies equipment bonuses and lists ships. The journal tracks codewords and changes. Sheet editing is available for corrections and unusual narrative rules.</p><p>Progress saves in this browser. Export it before changing browsers or devices.</p>'+btn('Edition notes',about))
+ modal('Field guide',textSize(help)+'<p>Choose any book and a hero. Your adventurer travels between volumes. Bright links follow the story. Use the index to jump to a passage.</p><p><b>Rules.</b> The reader applies mandatory effects and checks conditions as you travel. A tick marks a recorded instruction. Highlighted actions are decisions you can take. Check the ledger beneath the text for changes.</p><p><b>Dice.</b> Select a check to roll with the relevant modifiers. You must beat the difficulty, or roll at or below your Rank for a rank test. Only the applicable outcome is shown. The toolbar dice are for free rolls.</p><p><b>Fights.</b> Fight one round or resolve the encounter automatically. The amount an attack exceeds Defence is damage. Undo rolls back a roll, battle or move.</p><p><b>Record.</b> On a phone, tap the heart for your hero and the crystals for your Shards and pack. The pack applies equipment bonuses and lists ships. The journal tracks codewords and changes. Sheet editing is available for corrections and unusual narrative rules.</p><p>Progress saves in this browser. Export it before changing browsers or devices.</p>'+btn('Edition notes',about))
 }
 function resize(d,done){size=Math.max(17,Math.min(28,size+d));save();draw();done()}
-function about(){modal('Edition notes','<p><i>Fabled Lands</i> by Dave Morris and Jamie Thomson. This independent reader uses the <a href="https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/" target="_blank" rel="noopener">JaFL archive</a>, revision 85. Original text and maps belong to their rights holders.</p><p>Includes the six available volumes. Book IV uses the archive title and skips 519. Later volumes are referenced only. Rules adapted from Jonathan Mann’s JaFL. This independent reader may differ on special encounters. There is no network service or AI at play time.</p><p>Typeset in Oldenburg by Sorkin Type Co.</p>'+btn('Font licences',()=>modal('Font licences','<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(licenses)+'</p>')))}
+function about(){modal('Edition notes','<p><i>Fabled Lands</i> by Dave Morris and Jamie Thomson. This independent reader uses the <a href="https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/" target="_blank" rel="noopener">JaFL archive</a>, revision 85. Original text and maps belong to their rights holders.</p><p>Includes the six available volumes. Book IV uses the archive title and skips 519. Later volumes are referenced only. Rules adapted from Jonathan Mann’s JaFL. This independent reader may differ on special encounters. There is no network service or AI at play time.</p><p>Engravings by Gustave Doré. Akatsurai uses prints by Katsushika Hokusai and Utagawa Hiroshige. All are public domain or CC0 scans from Wikimedia Commons, cropped and tinted.</p><p>Icons by Lorc and Delapouite from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, recoloured. Set in Grenze Gotisch by Omnibus-Type and Alegreya by Juan Pablo del Peral.</p>'+btn('Font licences',()=>modal('Font licences','<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(licenses)+'</p>')))}
 function saves(){
  modal('Saved journeys','<p>'+(storageOK?'Autosave is local to this browser.':'Local storage unavailable.')+' Export a file for a portable backup.</p>'+(state?'<div class="stage"><b>'+esc(state.name)+'</b> · '+place(state)+'<div class="flex mt">'+btn('Keep snapshot',()=>{slots.unshift(clone(state));slots=slots.slice(0,8);save();saves()})+btn('Export save',exporter)+'</div></div>':'')+btn('Import save',importer)+slots.map((s,i)=>'<div class="entry"><div>'+esc(s.name)+' · '+place(s)+' · '+s.moves+' turns</div><div class="flex">'+btn('Restore',()=>restore(clone(s)))+btn('Remove',()=>{if(confirm('Remove this snapshot?')){slots.splice(i,1);save();saves()}},'chip danger')+'</div></div>').join('')+'<p><i>Up to eight recent snapshots are kept.</i></p>')
 }
@@ -120,16 +147,16 @@ $('importer').onchange=async e=>{
 };
 function best(k){return Math.max(0,...state.items.filter(a=>a.ability===k||k==='combat'&&a.type==='weapon'||k==='defence'&&a.type==='armour').map(a=>+a.bonus||0))}
 function stat(k){return k==='defence'?stat('combat')+state.stats.rank+best(k)+penalty(k):Math.max(1,(state.stats[k]||0)+best(k)+penalty(k)+(state.rules?.vars['boost'+k]||0))}
-function statGrid(s,live){return '<div class="stats">'+abilities.map(k=>btn('<span>'+cap(k)+'</span><b>'+(live?stat(k):s.stats[k])+'</b>',()=>diceBox(k),'stat',live?'':'disabled style="opacity:1"')).join('')+'</div>'}
+function statGrid(s,live){return '<div class="stats">'+abilities.map(k=>btn(icon(k,24)+'<span>'+cap(k)+'</span><b>'+(live?stat(k):s.stats[k])+'</b>',()=>diceBox(k),'stat',live?'':'disabled')).join('')+'</div>'}
 function sheet(){
- if(M.matches)modal('Adventure sheet',panel(),'sidepanel');else draw()
+ modal('Adventure sheet',panel(),'sidepanel')
 }
 function panel(){
  let s=state,a=s.stats;
- let body='<div class="hero"><div class="sm">'+esc(s.role)+' · Rank '+a.rank+'</div><h3 class="mt">'+esc(s.name)+'</h3></div><img class="panelArt" src="'+plate+'" alt=""><div class="flex spread"><span>Stamina</span><b>'+a.stamina+' / '+a.max+'</b></div><div class="meter"><div style="width:'+Math.min(100,a.stamina/a.max*100)+'%"></div></div><div class="wallet"><div><small>Defence</small><strong>'+stat('defence')+'</strong></div><div><small>Shards</small><strong>'+a.gold+'</strong></div><div><small>Pack</small><strong>'+s.items.length+'/12</strong></div></div>'+statGrid(s,true)+'<div class="flex spread wrap">'+btn('Edit sheet',edit)+btn(icon('die')+' Roll',()=>diceBox())+'</div>';
- if(tab===1)body='<div class="flex spread"><span class="sm">Pack · '+s.items.length+' / 12</span>'+btn('+ Item',addItem)+'</div><div class="mobile">'+a.gold+' Shards</div>'+s.items.map((a,i)=>'<div class="entry flex spread wrap"><span>'+esc(itemName(a))+'</span>'+(a.use?btn(esc(a.use[1].verb||'Use'),()=>useItem(i)):'')+btn('Drop',()=>{backup();s.items.splice(i,1);commit('Dropped '+a.name,true)})+'</div>').join('')+'<p><i>Strongest equipment bonuses apply automatically.</i></p><div class="sm">Ships &amp; cargo</div>'+fleetPanel()
-
- if(tab===2)body='<div class="sm">Codewords &amp; titles</div><p>'+esc([...s.words.filter(x=>!/^\d+\./.test(x)),...s.bless.map(v=>'Blessing of '+v),...s.faith,...Object.keys(s.illness),...Object.entries(s.values).map(([k,v])=>k+' '+v),...Object.entries(s.cache).map(([k,v])=>k+' · '+v.gold+' Shards, '+v.items.length+' items'),s.pact?.name].filter(Boolean).join(' · ')||'None recorded')+'</p><div class="sm">Notes</div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(s.notes||'Quests, keys, debts and promises…')+'</p>'+btn('Edit journal',notes)+'<div class="sm mt">Bookmarks</div>'+s.marks.map(k=>{let [n,x]=String(k).split(':');return btn(esc(regions[n]+' '+x),()=>visit(+n,x),'chip mt')}).join('')+'<div class="sm mt">Recent events</div>'+s.log.slice(0,16).map(x=>'<div class="entry">'+esc(x)+'</div>').join('');
+ let bar='<div class="bar'+'"><i style="width:'+Math.min(100,a.stamina/a.max*100)+'%"></i></div>'
+ let body='<div class="hero">'+icon(s.role.toLowerCase(),46)+'<div><h3>'+esc(s.name)+'</h3><span class="soft">'+esc(s.role)+', rank '+a.rank+'</span></div></div><div class="meter"><div class="flex spread"><span>Stamina</span><b>'+a.stamina+' of '+a.max+'</b></div>'+bar+'</div><div class="wallet"><div><strong>'+stat('defence')+'</strong>Defence</div><div><strong>'+a.gold+'</strong>Shards</div><div><strong>'+s.items.length+'/12</strong>Pack</div></div>'+statGrid(s,true)+'<div class="flex spread wrap">'+btn('Edit sheet',edit)+btn(icon('die')+' Roll dice',()=>diceBox())+'</div>';
+ if(tab===1)body='<div class="flex spread"><span>'+s.items.length+' of 12 items, <b>'+a.gold+'</b> Shards</span>'+btn('Add item',addItem)+'</div>'+s.items.map((a,i)=>'<div class="entry flex">'+icon(itemIcon(a),26)+'<span>'+esc(itemName(a))+'</span>'+(a.use?btn(esc(a.use[1].verb||'Use'),()=>useItem(i)):'')+btn('Drop',()=>{backup();s.items.splice(i,1);commit('Dropped '+a.name,true)})+'</div>').join('')+'<p class="soft">Your strongest equipment applies automatically.</p><h4>Ships and cargo</h4>'+fleetPanel()
+ if(tab===2)body='<h4>Codewords and titles</h4><p>'+esc([...s.words.filter(x=>!/^\d+\./.test(x)),...s.bless.map(v=>'Blessing of '+v),...s.faith,...Object.keys(s.illness),...Object.entries(s.values).map(([k,v])=>k+' '+v),...Object.entries(s.cache).map(([k,v])=>k+': '+v.gold+' Shards, '+v.items.length+' items'),s.pact?.name].filter(Boolean).join(', ')||'None yet. The story will add them as you earn them.')+'</p><h4>Notes</h4><p style="white-space:pre-wrap">'+esc(s.notes||'Keep track of quests, keys, debts and promises here.')+'</p>'+btn('Edit journal',notes)+'<h4>Bookmarks</h4>'+(s.marks.map(k=>{let [n,x]=String(k).split(':');return btn(esc(regions[n]+' '+x),()=>visit(+n,x))}).join(' ')||'<p>Tap the bookmark beside a passage to return to it later.</p>')+'<h4>Recent events</h4>'+s.log.slice(0,16).map(x=>'<div class="entry">'+esc(x)+'</div>').join('');
  return '<div class="side"><div class="tabs">'+['Hero','Pack','Journal'].map((n,i)=>btn(n,()=>{tab=i;sheet()},tab===i?'on':'')).join('')+'</div>'+body+'</div>'
 }
 function edit(){
@@ -145,14 +172,15 @@ function indexBox(n){
 }
 function reading(){
  let s=state,v=books[s.b],active=s.marks.includes(pos());
- return '<section class="leaf desktop">'+panel()+'</section><section class="leaf">'+btn(icon('mark'),mark,'bookmark'+(active?' active':''),'aria-label="Toggle bookmark"')+'<div class="chapter">'+btn('Book '+R[s.b]+' · '+esc(v.title),()=>indexBox(s.b),'sm')+'<h2>'+esc(s.k)+'</h2>'+fleur+'</div><article class="story" id="story">'+(s.stats.stamina===0&&s.k!==v.death?'<div class="stage">No Stamina. Follow any special instructions here, or '+btn('read the death passage',()=>visit(s.b,v.death),'link')+'.</div>':'')+passage()+'</article><div class="desktop">'+fleur+'<div class="flex spread wrap">'+btn('Index',()=>indexBox(s.b))+btn(icon('map',16)+' Map',()=>atlas(s.b))+btn('Visits · '+(s.visits[pos()]||1),()=>{tab=2;sheet()})+'</div></div></section>'
+ return '<section class="page"><div class="chapter"><h2>'+esc(s.k)+'</h2>'+btn('<b>'+regions[s.b]+'</b><span>'+esc(v.title)+'</span>',()=>indexBox(s.b),'where','aria-label="Passage index for '+regions[s.b]+'"')+btn(icon('mark',26),mark,'bookmark'+(active?' active':''),'aria-label="Bookmark" aria-pressed="'+active+'"')+'</div><article class="story" id="story">'+(s.stats.stamina===0&&s.k!==v.death?'<div class="stage">You have no Stamina left. Follow any special instructions here, or '+btn('read the death passage',()=>visit(s.b,v.death),'link')+'.</div>':'')+passage()+'</article></section>'
 }
-function roll(n){return Array.from({length:n},()=>1+Math.floor(Math.random()*6))}
+function roll(n){rolled=Date.now();return Array.from({length:n},()=>1+Math.floor(Math.random()*6))}
 const sum=a=>a.reduce((s,x)=>s+x,0);
-function faces(a){return '<div class="dice">'+a.map(x=>'<div aria-label="'+x+'" class="die">'+[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][x-1].map(n=>'<i style="--x:'+(1+n%3)+';--y:'+(1+Math.floor(n/3))+'"></i>').join('')+'</div>').join('')+'</div>'}
+const turns=['','rotateY(0deg)','rotateY(-90deg)','rotateX(-90deg)','rotateX(90deg)','rotateY(90deg)','rotateY(180deg)'],cube='<i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i>'
+function faces(a){return '<div class="dice'+(Date.now()-rolled<900?' fresh':'')+'">'+a.map(x=>'<div role="img" aria-label="'+x+'" class="cube" style="--turn:'+turns[x]+'">'+cube+'</div>').join('')+'</div>'}
 function diceBox(ability='',id='',n=2,dc='',mod=0,rank=false){
  let base=ability?stat(ability):0;
- modal(ability?cap(ability)+' check':rank?'Rank check':'Roll dice','<div class="fields"><label>Dice<select id="dn">'+[1,2,3,4].map(x=>'<option value="'+x+'" '+(n==x?'selected':'')+'>'+x+'d6</option>').join('')+'</select></label><label>Modifier<input id="dm" type="number" value="'+(base+mod)+'"></label><label>'+(rank?'Rank':'Difficulty')+'<input id="dc" type="number" value="'+esc(dc)+'" placeholder="—"></label></div><p><i>'+(rank?'Succeed at or below your Rank.':ability?'Includes '+cap(ability)+' '+base+'. Beat the difficulty.':'Leave difficulty blank for a simple roll.')+'</i></p><div id="dr"></div>'+btn('Roll '+icon('die'),()=>{
+ modal(ability?cap(ability)+' check':rank?'Rank check':'Roll dice','<div class="fields"><label>Dice<select id="dn">'+[1,2,3,4].map(x=>'<option value="'+x+'" '+(n==x?'selected':'')+'>'+x+'d6</option>').join('')+'</select></label><label>Modifier<input id="dm" type="number" value="'+(base+mod)+'"></label><label>'+(rank?'Rank':'Difficulty')+'<input id="dc" type="number" value="'+esc(dc)+'" placeholder="—"></label></div><p><i>'+(rank?'Succeed at or below your Rank.':ability?'Includes '+cap(ability)+' '+base+'. Beat the difficulty.':'Leave difficulty blank for a simple roll.')+'</i></p><div id="dr"></div>'+btn(icon('die')+' Roll',()=>{
  let a=roll(+$('dn').value),m=+$('dm').value,x=sum(a)+m,d=$('dc').value,ok=d===''?null:rank?x<=+d:x>+d;
  let t=a.join(' + ')+(m?(m>0?' + '+m:' − '+Math.abs(m)):'')+' = '+x+(ok===null?'':ok?' · Success':' · Failure');
  backup();if(id)state.scene[id]={x,ok,t};record((ability?cap(ability)+' ':'')+t);save();draw();diceBox(ability,id,a.length,d,m-base,rank);
@@ -162,3 +190,4 @@ function diceBox(ability='',id='',n=2,dc='',mod=0,rank=false){
 
 function itemName(a){return (a.name||a.ship||a.cargo||a.type||'item')+(+a.bonus?' (+'+a.bonus+' '+(a.ability||(a.type==='armour'?'Defence':'Combat'))+')':'')}
 function item(t,a){return {...a,type:t,name:a.name||a.ship||a.cargo||a.item||a.tool||t}}
+function itemIcon(a){let n=a.name||'';return a.ship||a.type==='ship'?'ship':a.type==='weapon'?'weapon':a.type==='armour'?'armour':/potion|elixir|salve|vial/i.test(n)?'potion':/map|scroll|parchment|letter|book|document|deed/i.test(n)?'save':/\bkey/i.test(n)?'key':/ring|amulet|gem|jewel|pearl|crystal|necklace|talisman|charm/i.test(n)?'jewel':glyphs[a.ability]?a.ability:'item'}

@@ -1,22 +1,26 @@
-"""Rebuild the standalone reader, reusing the embedded books and fonts."""
+"""Rebuild the standalone reader. Books and maps are carried over from the current index.html."""
 from pathlib import Path
-import os, base64, json
+from hashlib import sha256
+import os, re, base64, json
 root=Path(__file__).resolve().parent
 os.chdir(root)
+read=lambda p:Path(p).read_text()
+b64=lambda p:base64.b64encode(Path(p).read_bytes()).decode()
 index=Path('index.html')
 assets=index.read_text().split('const books=',1)[1].split(';\n',1)[0]
-layout=Path('src/layout.html').read_text()
-import re
-font = base64.b64encode(Path('src/fonts/Oldenburg-Regular.ttf').read_bytes()).decode()
-layout = layout.replace('@@Oldenburg', font)
-assets = assets.rsplit(',licenses=',1)[0] + ',licenses=' + json.dumps(Path('src/fonts/OFL.txt').read_text())
-code=Path('src/base.js').read_text()+'\n'+Path('src/rules.js').read_text()+'\nboot()\n;'+Path('src/install.js').read_text()
-layout=re.sub('const books=@@books,.*@@licenses;',lambda _: 'const books='+assets+';',layout)
-index.write_text(layout.replace('@@code',code).replace('</style>',Path('src/room.css').read_text()+'</style>'))
+# Everything after the books and maps is regenerated from src/.
+assets=re.split(r",(?:plate='data:|arts=\{)",assets,maxsplit=1)[0]
+arts={p.stem:b64(p) for p in sorted(Path('src/art').glob('*.webp'))}
+assets+=',arts='+json.dumps(arts)+',glyphs='+read('src/icons.json').strip()+',licenses='+json.dumps(read('src/fonts/LICENSES.txt'))
+style=re.sub(r'@@([\w-]+)',lambda m:b64('src/fonts/'+m[1]+'.woff'),read('src/style.css'))
+code=read('src/base.js')+'\n'+read('src/rules.js')+'\nboot()\n;'+read('src/install.js')
+page=read('src/layout.html')
+for key,value in {'@@style':style,'@@books':assets,'@@code':code}.items():
+    page=page.replace(key,value)
+index.write_text(page)
 
 # Every content change must update the worker so installed clients refetch.
-from hashlib import sha256
-digest = sha256()
+digest=sha256()
 for path in [index, Path("manifest.webmanifest"), Path("src/worker.js"), *sorted(Path("icons").glob("*.png"))]:
     digest.update(path.read_bytes())
-Path("sw.js").write_text(Path("src/worker.js").read_text().replace("@@release", digest.hexdigest()[:16]))
+Path("sw.js").write_text(read("src/worker.js").replace("@@release", digest.hexdigest()[:16]))

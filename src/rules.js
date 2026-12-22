@@ -15,7 +15,7 @@ function initRules(){
  if(!s.rules.arrived){
   s.rules.before=s.stats.stamina
   let a=here()[1]
-  s.rules.arrived=true
+  s.rules.arrived=true;s.at=surroundings(s.b,s.k,s.at)
   if(a.dock||a.todock){s.port=a.dock||a.todock;if(s.sailing&&vessel())vessel().port=s.port;s.sailing=false
    let j=s.fleet.findIndex(x=>x.port===s.port);if(j>=0)s.ship=j}
  }
@@ -173,9 +173,9 @@ function collect(t,a,kids=[]){
  s.items.push(x);receipt('Acquired '+x.name)
 }
 function pay(n){if(n>state.stats.gold)throw Error('Not enough Shards.');delta('gold',-n)}
-function transact(fn,message='Saved'){
+function transact(fn,message='Saved',quiet=false){
  backup()
- try{let a=state.rules.receipts.length;fn();settle();let text=state.rules.receipts.slice(a).join(' · ');if(!text)record(message);save();closeBox();draw();toast(text.length<130&&text||message)}
+ try{let a=state.rules.receipts.length;fn();settle();let text=state.rules.receipts.slice(a).join(' · ');if(!text)record(message);save();closeBox();draw();if(!quiet)toast(text.length<130&&text||message)}
  catch(e){state=undo.pop();draw();closeBox();toast(e.message)}
 }
 function storage(a,items){
@@ -218,7 +218,7 @@ function trade(t,a){
    delta('gold',value(a.sell))
   }
  },'Trade recorded')}
- return '\n<div class="market"><span>'+esc(name)+'</span>'+(a.buy?btn('Buy '+esc(a.buy),()=>deal(true),'',state.stats.gold<value(a.buy)?'disabled':''):'')+(a.sell?btn('Sell '+esc(a.sell),()=>deal(false),'',j<0?'disabled':''):'')+'</div>\n'
+ return '\n<div class="market">'+icon(itemIcon({...item(t,a),...(a.ship?{type:'ship'}:{})}),26)+'<span>'+esc(name)+'</span>'+(a.buy?btn('Buy '+esc(a.buy),()=>deal(true),'',state.stats.gold<value(a.buy)?'disabled':''):'')+(a.sell?btn('Sell '+esc(a.sell),()=>deal(false),'',j<0?'disabled':''):'')+'</div>\n'
 }
 function travel(b,k,a={}){
  if(!books[b]?.parts[k])return toast('That passage is outside the six available books.')
@@ -253,7 +253,7 @@ function playRoll(id,node,chosen){
   let r=rollsFor(node,chosen);state.rules.rolls[id]=r
   record((r.ab?cap(r.ab):'Roll')+' · '+r.x+(r.ok===null?'':r.ok?' · success':' · failure'))
   if(t==='difficulty'&&!r.ok&&has(state.bless,r.ab))r.pending=true
- },'Dice rolled')
+ },'Dice rolled',true)
 }
 function chooseRoll(id,node,reroll){
  transact(()=>{let q=state.rules,r=q.rolls[id]
@@ -262,12 +262,13 @@ function chooseRoll(id,node,reroll){
 }
 function inRange(range,x){return range.split(',').some(r=>{let [l,h]=r.trim().split('-');return x>=parseInt(l)&&x<=(h||(/\+/.test(l)?Infinity:+l))})}
 function resultLine(r){
- return '<div class="stage center">'+faces(r.dice)+'<b>'+r.dice.join(' + ')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):'')+' = '+r.x+'</b> '+(r.ok===null?'':r.ok?' · Success':' · Failure')+'</div>'
+ return '<div class="stage result">'+faces(r.dice)+'<b>'+r.x+'</b> <span class="soft">from '+r.dice.join(' + ')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):'')+(r.ab&&r.dc!==null?', needed more than '+r.dc:'')+'</span>'+(r.ok===null?'':r.ok?'<em>Success</em>':'<em class="bad">Failure</em>')+'</div>'
 }
 function fightStep(node,id,all=false){
  let [,a]=node
  transact(()=>{
-  let s=state,q=s.rules,f=q.battles[id]??={hp:Math.max(0,value(a.stamina)-value(a.preDamage)),turn:0,hit:0,history:[]}
+  let s=state,q=s.rules,f=q.battles[id]
+  if(!f){let hp=Math.max(0,value(a.stamina)-value(a.preDamage));f=q.battles[id]={hp,max:hp,turn:0,hit:0,history:[]}}
   const hurt=(attacker)=>{
    let dice=roll(attacker?2:+a.attackDice||2),str=attacker?stat('combat')+value(q.vars.attack):value(a.combat)
    let defence=attacker?value(a.defence):a.playerDefence?value(a.playerDefence):stat('defence')+value(q.vars.defence)-(a.modifiers==='noarmour'?best('defence'):0)
@@ -294,7 +295,7 @@ function fightStep(node,id,all=false){
    f.end=f.won||!s.stats.stamina||!!(f.hit&&pos()==='4:238')
   }while(all&&!f.end&&++loops<80)
   record(a.name+' · '+f.hp+' remaining · Stamina '+s.stats.stamina)
- },'Round resolved')
+ },'Round resolved',true)
 }
 function saveLocation(a,v){
  if(a.remove){delete state.extra[a.remove];return}
@@ -455,7 +456,7 @@ function interpret(apply){
    }
    if(t==='image'){z+=btn(content||esc(a.title),()=>atlas(a.file),'link');continue}
    if(t==='market'){z+=walk(kk,idx,true);continue}
-   if(t==='header'){z+=block('<div class="sm mt">'+esc(a.type||a.header1||'Goods')+' · Shards</div>');continue}
+   if(t==='header'){z+=block('<div class="sm">'+esc(cap(a.type||a.header1||'goods'))+'</div>');continue}
    if(t==='itemcache'||t==='moneycache'){z+=block(cacheButton(t,a));continue}
    if(t==='field'){z+=block('<i>'+esc(a.label||a.text)+' · '+(s.values[a.name]||0)+'</i>');continue}
    if(t==='items'){if(apply&&a.group)q.limits[a.group]??=+a.limit;continue}
@@ -464,15 +465,16 @@ function interpret(apply){
    if(t==='fight'){
     let f=q.battles[idx];lastFight=f
     if(s.stats.stamina<=0&&!f)continue
-    let h='<b>'+esc(a.name)+'</b> · '+esc(f?.hp??a.stamina)+' Stamina<br>Combat '+esc(a.combat)+' · Defence '+esc(a.defence)
-    if(f?.history.length)h+='<p>'+f.history.slice(-2).map(y=>esc(y.t)).join('<br>')+'</p>'
+    let left=f?.hp??a.stamina,most=f?.max||a.stamina,bar=(n,of,you)=>'<div class="bar'+(you?' you':'')+'"><i style="width:'+Math.max(0,Math.min(100,n/of*100||(f?0:100)))+'%"></i></div>'
+    let h='<h3>'+esc(a.name)+'</h3><div class="odds">Combat '+esc(a.combat)+', Defence '+esc(a.defence)+'</div><div class="vital"><span>Foe</span>'+bar(left,most)+'<b>'+esc(left)+'</b></div><div class="vital"><span>You</span>'+bar(s.stats.stamina,s.stats.max,true)+'<b>'+s.stats.stamina+'</b></div>'
+    if(f?.history.length)h+='<div class="blows">'+f.history.slice(-2).map(y=>{let who=y.t.split(' · ')[0],d=+(/(\d+) damage/.exec(y.t)?.[1]||0);return '<div class="blow">'+esc(who==='You'?'You roll':who+' rolls')+faces(y.dice)+'<b>'+(d?d+' damage':'Miss')+'</b></div>'}).join('')+'</div>'
     if(!f?.end){
-     h+='<div class="flex mt">'+btn(icon('die')+' Fight round',()=>fightStep(x,idx),'action')+btn('Auto fight',()=>fightStep(x,idx,true))+'</div>'
+     h+='<div class="flex mt">'+btn(icon('combat')+' Fight round',()=>fightStep(x,idx),'action')+btn('Auto fight',()=>fightStep(x,idx,true))+'</div>'
      stop=true
      const flee=o=>{if(!Array.isArray(o))return;if(o[0]==='choice'&&o[1].flee==='t')h+=btn(plain(o),()=>travel(+(o[1].book||s.b),o[1].section),'chip mt');else o.slice(2).forEach(flee)}
      flee(tree)
-    }else h+='<strong>'+(f.won?'Victory':s.stats.stamina?'Wounded':'Defeat')+'</strong>'
-    z+=block('<div class="stage">'+h+'</div>');continue
+    }else h+='<div class="verdict">'+(f.won?'Victory':s.stats.stamina?'Wounded':'Defeat')+'</div>'
+    z+=block('<div class="stage fight">'+h+'</div>');continue
    }
    if(diceTags.includes(t)){
     let r=q.rolls[idx],ab=a.ability,dc=value(a.level)
@@ -556,5 +558,5 @@ function interpret(apply){
   let f=first&&/^[A-Za-z]/.test(x)&&x.length>95;first=false
   return '<p'+(f?' class="first"':'')+'>'+x+'</p>'
  }).join('')
- return text+(q.receipts.length?'<div class="ledger"><small>Recorded this turn</small><br>'+q.receipts.map(esc).join(' · ')+'</div>':'')
+ return text+(q.receipts.length?'<div class="ledger"><small>What changed</small>'+q.receipts.map(esc).join(', ')+'</div>':'')
 }

@@ -3,7 +3,7 @@ header,footer,.book{max-width:1420px}
 body{padding-inline:2.8vw}
 .play{grid-template-columns:minmax(306px,31%) minmax(0,1fr)}
 .play .leaf+.leaf{padding-inline:clamp(26px,3.35vw,52px)}
-.story{font-size:calc(var(--size) - 1px);line-height:1.47}
+.story{font-size:calc(var(--size) - 1px);line-height:1.36}
 .ledger{font-size:17px;background:#a38d4f10;border-left:2px solid var(--gold);padding:12px 16px;color:var(--green);overflow-wrap:anywhere;margin-top:16px}
 .check{color:var(--green);font-size:.78em}
 .side{max-height:calc(100svh - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}

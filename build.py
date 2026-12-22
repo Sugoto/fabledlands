@@ -7,8 +7,8 @@ index=Path('index.html')
 assets=index.read_text().split('const books=',1)[1].split(';\n',1)[0]
 layout=Path('src/layout.html').read_text()
 import re
-font = base64.b64encode(Path('src/fonts/Macondo-Regular.ttf').read_bytes()).decode()
-layout = layout.replace('@@Macondo', font)
+font = base64.b64encode(Path('src/fonts/Oldenburg-Regular.ttf').read_bytes()).decode()
+layout = layout.replace('@@Oldenburg', font)
 assets = assets.rsplit(',licenses=',1)[0] + ',licenses=' + json.dumps(Path('src/fonts/OFL.txt').read_text())
 code=Path('src/base.js').read_text()+'\n'+Path('src/rules.js').read_text()+'\ndraw()\n'
 layout=re.sub('const books=@@books,.*@@licenses;',lambda _: 'const books='+assets+';',layout)

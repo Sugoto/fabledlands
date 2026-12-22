@@ -14,3 +14,10 @@ body{padding-inline:7px}.play .leaf+.leaf{padding-inline:15px}.story{font-size:c
 .side{max-height:none;overflow:visible}.story .choice{padding:9px 2px}.story .stage{font-size:17px}
 }
 @media(max-width:380px){.play .leaf+.leaf{padding-inline:12px}.story{font-size:calc(var(--size) - 3px)}}
+#installBar{max-width:1420px;margin:-4px auto 17px;align-items:center;justify-content:space-between;gap:8px;color:#f1dfbf;font-size:16px}
+#installBar:not([hidden]){display:flex}
+body:has(.play) #installBar,body:has(.heroGrid) #installBar{display:none}
+#installApp{font:600 12px system-ui,sans-serif;color:#112a29;background:#e0b773;padding:10px 18px;min-height:42px;border-radius:6px}
+#offlineStatus{padding-left:5px}
+#installApp:hover{background:#f1d7a2}
+@media(display-mode:standalone){#installApp{display:none}body{padding-top:env(safe-area-inset-top);padding-bottom:max(16px,env(safe-area-inset-bottom))}}

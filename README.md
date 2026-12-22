@@ -4,6 +4,10 @@
 
 The first six gamebooks by Dave Morris and Jamie Thomson, with a responsive reading layout and local adventure records. Adapted from the [JaFL archive](https://sourceforge.net/p/flapp/code/HEAD/tree/trunk/) at revision 85, including its structured passages and maps. The browser engine follows Jonathan Mann’s Java rules. Text and artwork remain the property of their respective creators. Font licences are embedded in the edition notes.
 
+## Install on Android
+
+Visit the site in Chrome, wait for **Ready offline**, then select **Install app** or use Chrome’s **Add to Home screen → Install**. The installed reader opens in its own window and stores all six volumes offline. Close all open reader windows and reopen to activate downloaded updates. Export saves before clearing browser storage.
+
 ## Playing
 
 Select a hero. The reader processes mandatory effects when you arrive. Tap the dice or a combat control to resolve encounters. Optional purchases, skill selections and loot are yours to choose. The journal and pack travel across volumes. Use Undo for the last action, or Saves for snapshots and JSON import/export. Progress stays in the current browser. Export before changing devices or switching between a local copy and the site.
